@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Dans le noir</title>
-<meta name="description" content="Quelqu'un t'attend dans le noir.">
+<title>Une surprise t'attend</title>
+<meta name="description" content="Cinq indices, une surprise.">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
@@ -57,24 +57,32 @@ p{margin:0;text-wrap:pretty}
 
 .ch.ok{border-left:3px solid var(--red);padding-left:14px;font-weight:500}
 
-/* la chasse : on touche l'objet dans l'image */
-#spot{position:absolute;width:112px;height:112px;margin:-56px;z-index:2;border-radius:50%}
-.hunt #view{height:78%}
-.hunt #view::after{height:20%}
+/* trois chansons à écouter */
+.tr{display:flex;align-items:center;gap:16px;color:#aaa7a2}
+.tr svg{width:20px;height:20px;flex:none;fill:currentColor}
+.tr .b{display:none}
+.tr.on{color:var(--ink);font-weight:500}.tr.on .a{display:none}.tr.on .b{display:block}
+.tr.on .b rect{transform-box:fill-box;transform-origin:50% 100%;animation:eq .7s ease-in-out infinite alternate}
+.tr.on .b rect:nth-child(2){animation-delay:-.4s}.tr.on .b rect:nth-child(3){animation-delay:-.2s}
+.big:disabled{background:#2b2a29;color:#8f8c87}
+.pick{margin-top:12px}
 
-/* nom, lettre par lettre */
-.word{display:flex;gap:7px;margin-bottom:12px}
-.word i{flex:0 1 34px;height:42px;border-bottom:2px solid #77746f;font:500 32px/40px Jost,Futura,sans-serif;text-align:center;letter-spacing:-.02em}
-.word i.in{border-color:var(--ink);animation:in .5s both}
-.keys{display:grid;grid-template-columns:repeat(8,1fr);margin:8px -8px 0}
-.keys button{height:50px;font-size:24px;text-align:center;transition:color .3s}
-.keys .no{color:#5d5a56;text-decoration:line-through;text-decoration-thickness:1px}
-.keys .ok{color:var(--red);font-weight:500}
+/* sa réponse */
+form{display:flex;border-bottom:2px solid var(--ink)}
+form input{flex:1;height:60px;font-size:28px;letter-spacing:-.02em;outline:0;caret-color:var(--red)}
+form input::placeholder{color:#8a8782}
+form button{padding:0 0 0 16px;font-weight:500;min-width:44px}
+.alt{display:block;width:100%;min-height:52px;margin-top:6px;color:#c9c6c1}
+.sure h2{overflow-wrap:anywhere}
 
 /* noir complet */
-#cut{position:fixed;inset:0;background:#000;z-index:6;display:grid;place-items:center;padding:30px;text-align:center}
-#cut p{font-size:clamp(30px,8.6vw,46px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
-#cut p{animation:card 2.1s both}
+#cut{position:fixed;inset:0;background:#000;z-index:6;overflow:hidden}
+#live{position:absolute;inset:-4% 0 auto;width:100%;height:68%;object-fit:cover;opacity:0;transition:opacity 1.2s}
+#cut::after{content:"";position:absolute;inset:44% 0 35.9%;background:linear-gradient(transparent,#000)}
+#cut.on #live{opacity:1}
+#cut p{position:absolute;inset:66% var(--g) auto;z-index:1;max-width:512px;margin:auto;font-size:clamp(27px,7.9vw,42px);line-height:1.12;letter-spacing:-.02em;text-wrap:balance;animation:in .7s both}
+#cut.out{opacity:0;pointer-events:none}
+#cut p.xl{font-size:clamp(50px,16vw,84px);line-height:1}
 
 /* final */
 #end{max-width:560px;margin:auto;position:relative}
@@ -97,7 +105,7 @@ p{margin:0;text-wrap:pretty}
 #cred p{margin-bottom:12px}#cred a{color:inherit}
 
 @keyframes in{from{opacity:0}}
-@keyframes card{0%,100%{opacity:0}18%,82%{opacity:1}}
+@keyframes eq{from{transform:scaleY(.3)}}
 @keyframes grain{0%{transform:translate(0)}14%{transform:translate(-40px,22px)}28%{transform:translate(31px,-46px)}42%{transform:translate(-22px,-30px)}57%{transform:translate(48px,38px)}71%{transform:translate(-51px,9px)}85%{transform:translate(17px,52px)}}
 @media(max-height:620px){h2{font-size:23px;margin-bottom:10px}.ch{min-height:44px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -108,26 +116,29 @@ p{margin:0;text-wrap:pretty}
 
 <main id="play">
   <div id="view"><div id="lamp"><i></i></div></div>
-  <div id="top"><span id="q1" hidden>Qui ?</span><span id="q2" hidden>Ton cadeau ?</span>
+  <div id="top"><span id="q" class="now" hidden></span>
     <button id="snd" aria-label="Couper ou remettre le son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="m17 9 5 6m0-6-5 6"/></svg></button></div>
   <section class="s" id="intro">
-    <h1>Quelqu'un t'attend dans le noir</h1>
-    <p style="margin:18px 0 24px">Maman, ton cadeau de Noël se devine. Six petites énigmes, et une lampe à promener du bout du doigt. Monte le son.</p>
-    <button class="big" id="go">Allumer la lampe</button>
+    <h1>Une surprise t'attend</h1>
+    <p style="margin:16px 0 10px">Pour Noël, nous avons décidé de t'offrir bien plus qu'un simple cadeau. Mais avant de le découvrir, tu vas devoir résoudre quelques petites énigmes.</p>
+    <p style="color:var(--ink);margin-bottom:20px">Cinq indices. Monte le son, et éclaire l'image avec ton doigt. Prête à jouer ?</p>
+    <button class="big" id="go">Que l'enquête commence</button>
   </section>
   <section class="s" id="step" hidden aria-live="polite"></section>
 </main>
 
+<div id="cut" hidden><video id="live" playsinline preload="none"></video></div>
+
 <article id="end" hidden>
   <div id="hero"><img src="7.jpg" alt="Jennifer Lopez sur scène, micro à la main, en robe rouge"><div><h1>Jennifer Lopez</h1><p>en concert. Et tu y seras.</p></div></div>
-  <section id="info"><h2>24 juin 2027</h2><p>Un jeudi soir, à la Plénitude Arena de Nanterre, aux portes de Paris. C'est l'ancienne Paris La Défense Arena.</p><p>Space Angel Summer Tour, sa seule date parisienne annoncée.</p><p class="n" id="left"></p></section>
+  <section id="info"><p>Rendez-vous pour un concert inoubliable.</p><h2>24 juin 2027</h2><p>Un jeudi soir, à la Plénitude Arena de Nanterre, aux portes de Paris. C'est l'ancienne Paris La Défense Arena.</p><p>Space Angel Summer Tour, sa seule date parisienne annoncée.</p><p class="n" id="left"></p></section>
   <div id="two"><img src="8.jpg" alt="Jennifer Lopez chante, cheveux au vent" loading="lazy"></div>
   <section id="bye"><h2>Joyeux Noël maman</h2>
     <a class="big lk" href="https://music.apple.com/fr/song/lets-get-loud/265144078" target="_blank" rel="noopener">Écouter « Let's Get Loud »</a>
-    <button id="again">Recommencer dans le noir</button></section>
+    <button id="again">Rejouer depuis le début</button></section>
   <footer id="cred">
     <p>Photos recadrées et étalonnées : <a href="https://commons.wikimedia.org/wiki/Category:Jennifer_Lopez" target="_blank" rel="noopener">Wikimedia Commons</a>. Concert de 2012, giorgioerriquez (<a href="https://creativecommons.org/licenses/by/2.0/deed.fr" target="_blank" rel="noopener">CC BY 2.0</a>). Portraits de 2025, Everwest (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>).</p>
-    <p>Extraits diffusés par Apple Music : <a href="https://music.apple.com/fr/song/waiting-for-tonight/265144699" target="_blank" rel="noopener">Waiting for Tonight</a>, <a href="https://music.apple.com/fr/album/on-the-floor-radio-edit-no-rap/1443217226?i=1443217413" target="_blank" rel="noopener">On the Floor</a>, <a href="https://music.apple.com/fr/song/190849540" target="_blank" rel="noopener">Jenny from the Block</a>, <a href="https://music.apple.com/fr/song/lets-get-loud/265144078" target="_blank" rel="noopener">Let's Get Loud</a>.</p>
+    <p>Extraits diffusés par Apple Music : <a href="https://music.apple.com/fr/song/waiting-for-tonight/265144699" target="_blank" rel="noopener">Waiting for Tonight</a>, <a href="https://music.apple.com/fr/album/on-the-floor-radio-edit-no-rap/1443217226?i=1443217413" target="_blank" rel="noopener">On the Floor</a>, <a href="https://music.apple.com/fr/song/lets-get-loud/265144078" target="_blank" rel="noopener">Let's Get Loud</a>, <a href="https://music.apple.com/fr/music-video/lets-get-loud-live/306816385" target="_blank" rel="noopener">Let's Get Loud (Live)</a>. Et aussi <a href="https://music.apple.com/fr/album/my-heart-will-go-on-love-theme-from-titanic/1481507885?i=1481507900" target="_blank" rel="noopener">My Heart Will Go On</a> de Céline Dion et <a href="https://music.apple.com/fr/album/someone-like-you/403037872?i=403037927" target="_blank" rel="noopener">Someone Like You</a> d'Adele.</p>
     <p>Un cadeau privé, sans lien avec l'artiste ni l'organisateur.</p>
   </footer>
 </article>
@@ -142,8 +153,10 @@ const P='https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview';
 const SONG={
   wait:P+'221/v4/73/f1/59/73f1599f-b20e-4bda-9d24-167a55edb9b1/mzaf_16279959302221601258.plus.aac.p.m4a',
   floor:P+'211/v4/43/65/8e/43658e31-835c-67e8-0e58-77ac31f140fd/mzaf_13253832170306451856.plus.aac.p.m4a',
-  jenny:P+'221/v4/d1/26/7f/d1267f37-ae4b-8176-7066-67787afd4195/mzaf_16242458862458331824.plus.aac.p.m4a',
+  celine:P+'211/v4/f4/e9/69/f4e9695a-ab90-1946-abe0-77e8fa96ccfc/mzaf_10170763914731960323.plus.aac.p.m4a',
+  adele:P+'211/v4/cc/7c/82/cc7c82b6-0f0c-a362-952f-6389dbc603ba/mzaf_15156534524546439842.plus.aac.p.m4a',
   loud:P+'211/v4/83/67/b6/8367b6c9-409f-5715-297a-8ae487eb810b/mzaf_490135022279424240.plus.aac.p.m4a'};
+const LIVE='https://video-ssl.itunes.apple.com/itunes-assets/Video221/v4/ae/22/a8/ae22a885-dc54-4b5f-aa0f-a2bca8b3d632/mzvf_15472641039636232926.640x480.h264lc.U.p.m4v';
 const A={ctx:null,cur:null,want:'',on:true,buf:{},raw:{},bins:null};
 const fetchSong=k=>A.raw[k]??=fetch(SONG[k]).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(()=>{delete A.raw[k];return null});
 fetchSong('wait');
@@ -166,8 +179,8 @@ async function song(k,hz,fade=1.4,at=0){
 function hush(d=1){const c=A.cur;if(!c)return;A.cur=null;const t=A.ctx.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(.0001,t+d);c.s.stop(t+d+.05)}
 function open(hz,d=1.4){if(!A.ctx)return;const f=A.low.frequency,t=A.ctx.currentTime;f.cancelScheduledValues(t);f.setValueAtTime(f.value,t);f.exponentialRampToValueAtTime(hz,t+d)}
 function thud(v=.7){if(!A.ctx)return;const c=A.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(74,t);o.frequency.exponentialRampToValueAtTime(38,t+.22);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(A.out);o.start(t);o.stop(t+.55)}
-$('#snd').onclick=()=>{A.on=!A.on;$('#snd').classList.toggle('off',!A.on);if(A.out)A.out.gain.setTargetAtTime(A.on?1:0,A.ctx.currentTime,.06)};
-document.addEventListener('visibilitychange',()=>{if(A.ctx)document.hidden?A.ctx.suspend():A.ctx.resume()});
+$('#snd').onclick=()=>{A.on=!A.on;$('#snd').classList.toggle('off',!A.on);if(A.out)A.out.gain.setTargetAtTime(A.on?1:0,A.ctx.currentTime,.06);$('#live').muted=!A.on};
+document.addEventListener('visibilitychange',()=>{if(A.ctx)document.hidden?A.ctx.suspend():A.ctx.resume();const v=$('#live');if(rolling)document.hidden?v.pause():v.play().catch(()=>{})});let rolling=false;
 const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 
 /* ---------- Grain ---------- */
@@ -176,7 +189,7 @@ for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1
 
 /* ---------- Images et lampe ---------- */
 const view=$('#view'),lamp=$('#lamp'),IM={};
-for(const f of ['1.jpg','2.jpg','3a.jpg','3.jpg','4.jpg','5.jpg','6.jpg']){const i=new Image();i.src=f;i.alt='';if(f==='4.jpg'||f==='2.jpg')i.style.objectPosition='22% 20%';if(f==='3a.jpg')i.style.objectPosition='30% 0';if(f==='5.jpg')i.style.objectPosition='15% 100%';view.insertBefore(i,lamp);IM[f]=i}
+for(const f of ['1.jpg','2.jpg','3a.jpg','6a.jpg','5a.jpg','4.jpg']){const i=new Image();i.src=f;i.alt='';if(f==='4.jpg'||f==='2.jpg')i.style.objectPosition='22% 20%';if(f==='3a.jpg')i.style.objectPosition='30% 0';if(f==='5a.jpg')i.style.objectPosition='60% 0';if(f==='6a.jpg')i.style.objectPosition='50% 0';view.insertBefore(i,lamp);IM[f]=i}
 const pic=f=>{for(const k in IM)IM[k].classList.toggle('on',k===f)};
 let L={x:.5,y:.4},T={x:.5,y:.4},touched=0,lvl=0,avg=0,ending=false;
 const aim=e=>{const r=view.getBoundingClientRect();T={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};touched=performance.now()};
@@ -195,82 +208,79 @@ requestAnimationFrame(tick);
 
 /* ---------- Le scénario ---------- */
 const STEPS=[
- {img:'1.jpg',song:'wait',hz:190,win:300,q:"Tu la connais, et tu l'adores. Elle a trois talents. Lesquels ?",need:3,
-  ch:[['Elle chante'],['Elle présente la météo',"Non. Mais avec elle, il fait toujours chaud."],['Elle danse'],['Elle joue au cinéma'],['Elle cuisine à la télé',"Chez elle, peut-être. Pas devant des millions de gens."]],
-  h:'Elle sait tout faire',p:"Chanter, danser, jouer. Il n'y en a pas tant que ça. Tu as peut-être déjà une idée."},
- {img:'2.jpg',song:'wait',hz:420,win:800,q:"Au cinéma, elle est femme de chambre dans un palace de New York. Un homme politique tombe amoureux d'elle. Quel film ?",
-  ch:[['Titanic',"C'est luxueux aussi, mais ça flotte. Enfin, au début."],['Coup de foudre à Notting Hill',"Notting Hill, c'est à Londres. Reste à New York."],['Coup de foudre à Manhattan'],['Pretty Woman',"Ça, c'est Julia Roberts, et c'est à Los Angeles."]],
-  h:'Coup de foudre à Manhattan',p:"Elle y est magnifique, même en tablier. Regarde encore."},
- {img:'3a.jpg',after:'3.jpg',song:'floor',hz:16000,win:18000,q:"Écoute. Cette voix, c'est la sienne. Quelle est la chanson ?",
-  ch:[['Someone Like You',"Ça, c'est Adele, et on pleure. Ici, on danse."],['On the Floor'],['La Vie en rose',"Édith Piaf faisait moins trembler les murs."],['My Heart Will Go On',"Ça, c'est Céline Dion, sur le bateau."]],
-  h:'On the Floor',p:"Et derrière, tu reconnais l'air ? C'est la Lambada."},
- {img:'4.jpg',song:'floor',hz:500,win:18000,name:1,q:"Tu as tous les indices. Touche les lettres de son nom.",
-  h:'Jennifer Lopez',p:"Évidemment, c'est elle. Reste à savoir ce qu'elle vient faire dans ton cadeau.",next:'Deviner mon cadeau'},
- {img:'5.jpg',song:'jenny',hz:520,win:1200,spot:[.215,.8],q:"Elle tient un indice. Trouve-le avec la lampe, puis touche-le.",
-  h:'Un micro',p:"Donc cette fois, elle ne vient pas pour un film."},
- {img:'6.jpg',song:'jenny',hz:260,q:"Ton cadeau ne s'emballe pas. Il faudra sortir, chanter, sûrement danser. C'est quoi ?",
-  ch:[['Une soirée cinéma',"Tu l'as déjà vue à l'écran. Vise plus grand."],['Un karaoké',"Presque. Mais le micro, c'est elle qui le garde."],['Son nouveau disque',"Un disque, ça s'emballe très bien."],['Un concert']],
-  final:1}];
+ {img:'1.jpg',song:'wait',hz:190,win:300,q:"Je fais vibrer les foules avec ma voix, j'enflamme une scène avec mes pas, et je joue devant une caméra. Qui suis-je ?",
+  ch:[['Une sportive',"Il faut du souffle, c'est vrai. Mais je n'ai pas de médaille."],['Une artiste'],['Une présentatrice télé',"On me voit à la télé, oui. Mais pas pour la météo."]],
+  h:'Une artiste',p:"Oui. Mais ça fait encore beaucoup de monde."},
+ {img:'2.jpg',song:'wait',hz:300,win:600,q:"On me retrouve dans les salles obscures, mais aussi sur les plus grandes scènes du monde. Quel est mon univers ?",
+  ch:[['Le cinéma et la musique'],['La cuisine et la mode',"La mode, un peu. La cuisine, jamais sur scène."],['Le sport et la télévision',"Je bouge beaucoup, mais personne ne compte les points."]],
+  h:'Le cinéma et la musique',p:"Actrice et chanteuse. Et je danse aussi. Ça se resserre."},
+ {img:'3a.jpg',song:'wait',hz:300,q:"Une de ces trois chansons est la mienne. Elle a fait danser des millions de personnes. Laquelle ?",
+  tr:[['celine',"Celle-là fait pleurer sur un bateau. La mienne fait danser."],['adele',"Magnifique, mais on sort les mouchoirs. La mienne fait danser."],['floor']],
+  h:"C'est bien ma voix",p:"Tu l'as sûrement déjà entendue. Peut-être même déjà dansée."},
+ {img:'6a.jpg',song:'floor',hz:420,win:1500,q:"Je suis née à New York, dans une famille portoricaine. On m'admire pour mon énergie autant que pour mon talent. Où faut-il me voir, au moins une fois ?",
+  ch:[['Dans un film',"C'est bien aussi. Mais il y a mieux qu'un écran."],['Dans un magazine',"Merci. Mais là, je ne bouge pas assez."],['Sur scène']],
+  h:'Sur scène',p:"En vrai, avec la foule et les lumières. Garde ça en tête."},
+ {img:'5a.jpg',song:'floor',hz:260,ask:1,q:"Mon prénom commence par un J, mon nom par un L. J'ai fait danser le monde entier, et tu me trouves magnifique. Qui suis-je ?"}];
 
-let at=0;const box=$('#step'),play=$('#play');
-/* place un point de la photo (en fractions) à l'écran, malgré le recadrage « cover » */
-function place(img,[fx,fy]){const w=view.clientWidth,h=view.clientHeight,k=Math.max(w/img.naturalWidth,h/img.naturalHeight),[px,py]=getComputedStyle(img).objectPosition.split(' ').map(v=>parseFloat(v)/100);
-  return [(w-img.naturalWidth*k)*px+fx*img.naturalWidth*k,(h-img.naturalHeight*k)*py+fy*img.naturalHeight*k]}
-let unhunt=()=>{};
-function hunt(s,no,hint){
-  const b=el('button');b.id='spot';b.setAttribute('aria-label',"L'objet qu'elle tient dans la main");view.append(b);play.classList.add('hunt');
-  const put=()=>{const [x,y]=place(IM[s.img],s.spot);b.style.left=x+'px';b.style.top=y+'px'};put();IM[s.img].decode().then(put,()=>{});
-  const ro=new ResizeObserver(put);ro.observe(view);
-  let miss=0,from=null,near=0;
-  const down=e=>{from=[e.clientX,e.clientY]},tap=e=>{if(e.target===b||!from||Math.hypot(e.clientX-from[0],e.clientY-from[1])>12)return;miss++;no(miss<2?"Rien ici, à part des paillettes.":"Regarde sa main, en bas à gauche.")};
-  view.addEventListener('pointerdown',down);view.addEventListener('click',tap);
-  const t=setInterval(()=>{const [x,y]=place(IM[s.img],s.spot);near=performance.now()-touched<2600&&Math.hypot(L.x*view.clientWidth-x,L.y*view.clientHeight-y)<80?near+1:0;if(near===3){hint.textContent="Là. Touche-le.";buzz(15)}},200);
-  unhunt=()=>{clearInterval(t);ro.disconnect();view.removeEventListener('pointerdown',down);view.removeEventListener('click',tap);b.remove();play.classList.remove('hunt');unhunt=()=>{}};
-  b.onclick=()=>win(s);
-}
-function letters(s,no,hint){
-  const cells=[],NAME=['JENNIFER','LOPEZ'];let miss=0;
-  for(const w of NAME){const d=el('div','word');d.setAttribute('role','img');d.setAttribute('aria-label',w.length+' lettres');for(const c of w){const i=el('i');i.dataset.c=c;cells.push(i);d.append(i)}box.append(d)}
-  const k=el('div','keys');
-  for(const c of 'ACDEFIJLMNOPRSTZ'){const b=el('button','',c);b.onclick=async()=>{
-    if(b.className||box.dataset.busy)return;const hit=cells.filter(i=>i.dataset.c===c);
-    if(!hit.length){b.className='no';miss++;no(miss===1?`Pas de ${c} dans son nom.`:miss===2?"Son prénom commence par un J.":"Son nom de famille commence par un L.");return}
-    b.className='ok';hint.textContent='';buzz(12);thud(.3);for(const i of hit){i.textContent=c;i.className='in'}
-    if(cells.every(i=>i.textContent)){box.dataset.busy=1;await wait(calm?300:900);delete box.dataset.busy;win(s)}};k.append(b)}
-  box.append(k);
-}
+let at=0,miss=0;const box=$('#step'),play=$('#play'),live=$('#live');
+/* on accepte les fautes de frappe, pas une autre Jennifer */
+const okName=s=>{const w=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,' ').trim(),c=w.replace(/ /g,'');
+  return /(^| |f[ea]?r?)lop+[eai]+[zsx]?( |$)/.test(w)||/^(dj|j|g)[aeiy]{0,3}l+(o|au|eau)w?$/.test(c)||/^(j|g)[ea]n+[iy]?f+[ea]r?l?$/.test(c)};
+/* la vidéo du concert se charge pendant le jeu */
+let clip;const loadClip=()=>clip??=fetch(LIVE).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{live.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));live.dataset.ok=1;live.load()}).catch(()=>{clip=null});
+const ICON='<svg class="a" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l14-8z"/></svg><svg class="b" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="4" height="16"/><rect x="8" y="2" width="4" height="16"/><rect x="14" y="2" width="4" height="16"/></svg>';
+function fresh(cls,...kids){box.className=cls;box.replaceChildren(...kids);box.style.animation='none';void box.offsetWidth;box.style.animation='in .9s both'}
 function render(i){
-  unhunt();at=i;const s=STEPS[i];$('#intro').hidden=true;play.classList.remove('lit');view.style.height='';pic(s.img);
-  song(s.song,s.hz);if(STEPS[i+1])fetchSong(STEPS[i+1].song);if(i>2)fetchSong('loud');
-  const a=$('#q1'),b=$('#q2');a.hidden=b.hidden=false;a.textContent=i>3?'Jennifer Lopez':'Qui ?';a.classList.toggle('now',i<4);b.classList.toggle('now',i>3);
-  box.hidden=false;box.className='s';box.replaceChildren(el('h2','',s.q));box.style.animation='none';void box.offsetWidth;box.style.animation='in .9s both';
-  const hint=el('p','hint'),no=t=>{hint.textContent=t;thud(.5);buzz(50)};let got=0;
-  if(s.ch)for(const [t,why] of s.ch){const b=el('button','ch',t);b.onclick=()=>{
-    if(b.classList.contains('ok'))return;if(why){b.classList.add('no');no(why);return}
-    if(s.need&&++got<s.need){b.classList.add('ok');thud(.4);buzz(12);hint.textContent=got===1?'Oui. Encore deux.':"Oui. Plus qu'un.";return}
-    win(s)};box.append(b)}
-  if(s.name)letters(s,no,hint);
-  if(s.spot)hunt(s,no,hint);
+  at=i;const s=STEPS[i];$('#intro').hidden=true;play.classList.remove('lit');view.style.height='';pic(s.img);
+  song(s.song,s.hz);if(i===1)for(const k of ['celine','adele','floor'])fetchSong(k);if(i>0)loadClip();if(i>2)fetchSong('loud');
+  $('#q').hidden=false;$('#q').textContent=`Indice ${i+1} sur ${STEPS.length}`;
+  box.hidden=false;const hint=el('p','hint'),no=t=>{hint.textContent=t;thud(.5);buzz(50)};
+  fresh('s',el('h2','',s.q));
+  if(s.ch)for(const [t,why] of s.ch){const b=el('button','ch',t);b.onclick=()=>{if(why){b.classList.add('no');no(why)}else win(s)};box.append(b)}
+  if(s.tr){let cur=null;const go=el('button','big pick','Choisir cette chanson'),rows=s.tr.map(([k,why],n)=>{const b=el('button','ch tr');b.innerHTML=ICON;b.append(el('span','','Chanson '+(n+1)));
+      b.onclick=()=>{cur={k,why,b};for(const x of rows)x.classList.toggle('on',x===b);go.disabled=false;hint.textContent='';song(k,18000,.25)};return b});
+    go.disabled=true;go.onclick=()=>{if(cur.why){cur.b.classList.add('no');no(cur.why)}else win(s)};box.append(...rows,go)}
+  if(s.ask){miss=0;ask(s,hint,no)}
   box.append(hint);
 }
-async function win(s){
-  if(box.dataset.busy)return;box.dataset.busy=1;unhunt();thud(.9);buzz([20,60,40]);
-  if(s.final){await finale();delete box.dataset.busy;return}
-  play.classList.add('lit');view.style.height='82%';if(s.after)pic(s.after);if(s.name){A.want='';song('jenny',18000,.4);$('#q1').textContent='Jennifer Lopez'}else open(s.win,.8);
-  box.className='s won';box.style.animation='';const b=el('button','big',s.next||'Continuer');b.onclick=()=>render(at+1);
-  box.replaceChildren(el('h2','',s.h),el('p','',s.p),b);delete box.dataset.busy;
+/* elle écrit, on lui demande si elle est sûre, et on ne dit jamais le nom à sa place */
+function ask(s,hint,no,last=''){
+  const f=el('form'),n=el('input'),b=el('button','','Valider');n.id='name';n.placeholder='Écris ta réponse';n.value=last;n.autocomplete='off';n.autocapitalize='words';n.spellcheck=false;n.maxLength=40;n.enterKeyHint='go';n.setAttribute('aria-label','Ta réponse');f.append(n,b);
+  f.onsubmit=e=>{e.preventDefault();const v=n.value.trim();if(!v){n.focus();return}n.blur();sure(s,v)};box.append(f);
+  if(miss>2){const g=el('button','alt','Je donne ma langue au chat');g.onclick=()=>finale();box.append(g)}
 }
+function sure(s,v){
+  open(140,.5);thud(.7);
+  const y=el('button','big',"Oui, j'en suis sûre"),n=el('button','alt','Changer ma réponse'),back=t=>{open(s.hz,.6);const h=el('p','hint',t||'');fresh('s',el('h2','',s.q));ask(s,h,null,t?'':v);box.append(h)};
+  y.onclick=()=>{if(okName(v)){finale();return}
+    miss++;buzz(50);thud(.5);pic('4.jpg');
+    back(/shak/i.test(v)?"Belle énergie aussi, mais son prénom ne commence pas par un J.":miss===1?"Non, pas elle. Regarde mieux, je viens d'approcher la lumière.":miss===2?"Pas encore. Au cinéma, j'ai été femme de chambre dans un palace de Manhattan.":"Mon prénom a huit lettres. Mon nom en a cinq.")};
+  n.onclick=()=>back();
+  fresh('s won sure',el('h2','',v),el('p','','Tu es sûre de toi ?'),y,n);
+}
+function win(s){
+  thud(.9);buzz([20,60,40]);play.classList.add('lit');view.style.height='82%';if(s.win)open(s.win,.8);
+  const b=el('button','big','Indice suivant');b.onclick=()=>render(at+1);box.className='s won';box.style.animation='';box.replaceChildren(el('h2','',s.h),el('p','',s.p),b);
+}
+/* d'abord la musique, dans le noir ; ensuite l'image ; son nom en dernier */
+const LINES=[[4.3,'Surprise !','xl'],[7.6,"Prépare-toi à chanter, à danser et à en prendre plein les yeux."],[12.6,"Parce que cette fois, tu ne vas pas simplement écouter ses chansons…"],[17.6,"…depuis ton canapé."],[22,'Tu vas la voir en vrai.','xl']],OUT=27.2;
 async function finale(){
-  const cut=el('div');cut.id='cut';document.body.append(cut);A.want='';hush(.25);decodeSoon();
-  for(const t of ["Tu l'as vue au cinéma","Tu l'as écoutée à la maison",'Cette fois, tu vas la voir en vrai']){cut.replaceChildren(el('p','',t));thud(.8);buzz([30,140,30]);await wait(calm?1200:2200)}
-  cut.replaceChildren();if(A.ctx)await Promise.race([decode('loud'),wait(4000)]);await wait(350);
-  ending=true;$('#play').hidden=true;$('#end').hidden=false;scrollTo(0,0);left();await $('#hero img').decode().catch(()=>{});
-  song('loud',20000,.03);cut.remove();buzz([200,70,200]);
+  if(rolling)return;rolling=true;const cut=$('#cut');cut.className='';cut.hidden=false;cut.querySelectorAll('p').forEach(p=>p.remove());A.want='';hush(.25);
+  if(!live.dataset.ok&&!live.src)live.src=LIVE;live.muted=!A.on;
+  if(A.ctx&&live.dataset.ok&&!A.vid)try{A.vid=A.ctx.createMediaElementSource(live);const g=A.ctx.createGain();g.gain.value=3.4;A.vid.connect(g);g.connect(A.an);g.connect(A.out)}catch{}
+  let film=true;try{live.currentTime=0;await Promise.race([live.play(),wait(5000).then(()=>{throw 0})])}catch{film=false;live.pause();song('loud',20000,.03)}
+  let clock=0,last=performance.now(),seen=-1,stuck=0;
+  const until=async t=>{for(;;){await wait(60);const n=performance.now(),d=n-last;last=n;if(document.hidden)continue;clock+=d;
+    if(film){const c=live.currentTime;if(c>=t||live.ended)return;if(c!==seen){seen=c;stuck=0}else if((stuck+=d)>5000){film=false;clock=seen*1000;live.pause();song('loud',20000,.03)}}
+    else if(clock>=t*1000)return}};
+  let p;for(const [t,x,c] of LINES){await until(t);if(film)cut.classList.add('on');p?.remove();p=el('p',c||'',x);cut.append(p);if(c){thud(.8);buzz([30,140,30])}}
+  await until(OUT);ending=true;play.hidden=true;$('#end').hidden=false;scrollTo(0,0);left();await $('#hero img').decode().catch(()=>{});
+  thud(1);buzz([200,70,200]);cut.className='out';p.remove();
+  const more=()=>{rolling=false;cut.hidden=true;if(ending)song('loud',20000,.6)};if(film&&!live.ended)live.onended=more;else more();
 }
-const decodeSoon=()=>{if(A.ctx)decode('loud')};
 function left(){const d=new Date(),n=Math.round((Date.UTC(2027,5,24)-Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);$('#left').textContent=n>1?`Plus que ${n} jours.`:n===1?"C'est demain.":n===0?"C'est ce soir.":'Quel souvenir.'}
 $('#go').onclick=()=>{unlock();thud(.9);render(0)};
-$('#again').onclick=()=>{ending=false;$('#end').hidden=true;$('#play').hidden=false;scrollTo(0,0);render(0)};
+$('#again').onclick=()=>{ending=rolling=false;live.onended=null;live.pause();$('#cut').hidden=true;$('#end').hidden=true;play.hidden=false;scrollTo(0,0);A.want='';render(0)};
 pic('1.jpg');
 }
 </script>
