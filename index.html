@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Dans le noir</title>
+<meta name="description" content="Quelqu'un t'attend dans le noir.">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--ink:#efede9;--dim:#9b9893;--red:#d0142b;--g:24px;--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#000;color:var(--ink);font:400 18px/1.45 Jost,Futura,"Century Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+body{overflow-x:clip}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}
+button{cursor:pointer;touch-action:manipulation;text-align:left}
+:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+[hidden]{display:none!important}
+#play{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;max-width:560px;margin:auto}
+
+/* l'image, la nuit et la lampe */
+#view{position:absolute;inset:0 0 auto;height:70%;overflow:hidden;touch-action:none;transition:height 1.4s cubic-bezier(.6,0,.2,1)}
+#view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:0;transition:opacity 1.1s;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#view img.on{opacity:1}
+#view img.px{image-rendering:pixelated}
+#lamp{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+#lamp i{position:absolute;width:3000px;height:3000px;left:-1500px;top:-1500px;background:radial-gradient(circle,rgba(0,0,0,0) 0,rgba(0,0,0,.03) 60px,rgba(0,0,0,.42) 118px,rgba(0,0,0,.92) 180px,#000 245px);transition:opacity 1.6s}
+.lit #lamp i{opacity:0}
+#view::before{content:"";position:absolute;inset:0 0 auto;height:120px;background:linear-gradient(rgba(0,0,0,.72),transparent);z-index:1;pointer-events:none}
+#view::after{content:"";position:absolute;inset:auto 0 -1px;height:46%;background:linear-gradient(transparent,rgba(0,0,0,.75) 55%,#000);pointer-events:none}
+#grain{position:fixed;inset:-80px;opacity:.13;pointer-events:none;z-index:3;animation:grain .7s steps(1) infinite}
+
+/* tout en haut : ce qu'on cherche */
+#top{position:absolute;inset:calc(var(--t) + 14px) var(--g) auto;z-index:4;display:flex;gap:20px;align-items:center;font-size:19px;font-weight:500;pointer-events:none}
+#top span{color:rgba(239,237,233,.5);transition:color .8s}
+#top .now{color:var(--ink)}
+#snd{margin-left:auto;margin-right:-10px;width:44px;height:44px;display:grid;place-items:center;pointer-events:auto}
+#snd svg{width:22px;height:22px}#snd .x{display:none}#snd.off .x{display:block}#snd.off .w{display:none}
+
+/* le texte */
+.s{position:absolute;inset:auto 0 0;z-index:2;padding:0 var(--g) calc(var(--b) + 26px);display:flex;flex-direction:column}
+h1,h2{font-weight:400;margin:0;letter-spacing:-.018em;text-wrap:balance}
+h1{font-size:clamp(46px,14.5vw,76px);line-height:.98}
+h2{font-size:clamp(25px,7.1vw,34px);line-height:1.13;margin-bottom:16px}
+p{margin:0;text-wrap:pretty}
+.s p{color:#c9c6c1;margin-bottom:18px}
+.big{display:block;width:100%;min-height:60px;background:var(--ink);color:#000;font-weight:500;font-size:19px;padding:0 22px;transition:background .2s}
+.big:active{background:#fff}
+.ch{display:block;width:100%;min-height:48px;font-size:22px;letter-spacing:-.01em;transition:color .3s,padding .25s}
+.ch:active{padding-left:12px}
+.ch.no{color:#77746f;text-decoration:line-through;text-decoration-thickness:1px}
+.hint{min-height:26px;color:var(--ink)!important;font-size:17px;margin:8px 0 0!important}
+.won h2{font-size:clamp(38px,11.6vw,58px);line-height:1;margin-bottom:12px}
+.won{animation:in .9s .55s both}
+
+/* roues */
+.dial{position:relative;display:flex;gap:18px;height:150px;margin-bottom:18px}
+.wh{flex:none;width:auto;height:150px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding:44px 0;-webkit-mask:linear-gradient(transparent,#000 42%,#000 58%,transparent);mask:linear-gradient(transparent,#000 42%,#000 58%,transparent)}
+.wh::-webkit-scrollbar{display:none}
+.wh div{height:62px;scroll-snap-align:center;font-size:54px;line-height:62px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;padding-right:6px}
+
+/* nom */
+form{display:flex;border-bottom:2px solid var(--ink)}
+form input{flex:1;height:64px;font-size:32px;letter-spacing:-.02em;outline:0;caret-color:var(--red)}
+form input::placeholder{color:#6d6a66}
+form button{padding:0 0 0 16px;font-weight:500;min-width:44px}
+
+/* noir complet */
+#cut{position:fixed;inset:0;background:#000;z-index:6;display:grid;place-items:center;padding:30px;text-align:center}
+#cut p{font-size:clamp(30px,8.6vw,46px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+#cut p{animation:card 2.1s both}
+
+/* final */
+#end{max-width:560px;margin:auto;position:relative}
+#hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+#hero img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block;transform:scale(var(--z,1.02));will-change:transform}
+#hero::after{content:"";position:absolute;inset:45% 0 -1px;background:linear-gradient(transparent,rgba(0,0,0,.72) 62%,#000)}
+#hero div{position:absolute;inset:auto var(--g) calc(var(--b) + 30px);z-index:1}
+#hero h1{font-size:min(24.2vw,136px);font-weight:500;line-height:.98;letter-spacing:-.05em;margin-left:-.04em;animation:in 1.2s .1s both}
+#hero p{font-size:clamp(23px,6.6vw,32px);line-height:1.15;margin-top:18px;letter-spacing:-.01em;animation:in 1.2s .8s both}
+#info{background:var(--red);color:#fff;padding:44px var(--g) 48px}
+#info h2{font-size:clamp(56px,17.5vw,98px);line-height:1;letter-spacing:-.045em;font-weight:500;margin:0 0 26px -.04em}
+#info p{font-size:21px;line-height:1.3;margin-bottom:14px}
+#info .n{margin:34px 0 0;font-size:21px;font-weight:500}
+#two img{display:block;width:100%}
+#bye{padding:48px var(--g) 30px}
+#bye h2{font-size:clamp(38px,11.6vw,58px);line-height:1;margin-bottom:26px}
+.lk{display:flex;align-items:center;justify-content:space-between;text-decoration:none}
+#again{min-height:52px;margin-top:10px;color:#c9c6c1}
+#cred{padding:26px var(--g) calc(var(--b) + 50px);color:var(--dim);font-size:14px;line-height:1.5}
+#cred p{margin-bottom:12px}#cred a{color:inherit}
+
+@keyframes in{from{opacity:0}}
+@keyframes card{0%,100%{opacity:0}18%,82%{opacity:1}}
+@keyframes grain{0%{transform:translate(0)}14%{transform:translate(-40px,22px)}28%{transform:translate(31px,-46px)}42%{transform:translate(-22px,-30px)}57%{transform:translate(48px,38px)}71%{transform:translate(-51px,9px)}85%{transform:translate(17px,52px)}}
+@media(max-height:620px){h2{font-size:23px;margin-bottom:10px}.ch{min-height:44px;font-size:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="grain" aria-hidden="true"></canvas>
+
+<main id="play">
+  <div id="view"><div id="lamp"><i></i></div></div>
+  <div id="top"><span id="q1" hidden>Qui ?</span><span id="q2" hidden>Pourquoi ?</span>
+    <button id="snd" aria-label="Couper ou remettre le son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="m17 9 5 6m0-6-5 6"/></svg></button></div>
+  <section class="s" id="intro">
+    <h1>Quelqu'un t'attend dans le noir</h1>
+    <p style="margin:18px 0 24px">Trouve qui. Puis trouve pourquoi. Monte le son et coupe le mode silencieux.</p>
+    <button class="big" id="go">Allumer la lampe</button>
+  </section>
+  <section class="s" id="step" hidden aria-live="polite"></section>
+</main>
+
+<article id="end" hidden>
+  <div id="hero"><img src="7.jpg" alt="Jennifer Lopez sur scène, micro à la main, en robe rouge"><div><h1>Jennifer Lopez</h1><p>en concert. Et tu y seras.</p></div></div>
+  <section id="info"><h2>24 juin 2027</h2><p>Un jeudi soir, à la Plénitude Arena de Nanterre, aux portes de Paris. C'est l'ancienne Paris La Défense Arena.</p><p>Space Angel Summer Tour, sa seule date parisienne annoncée.</p><p class="n" id="left"></p></section>
+  <div id="two"><img src="8.jpg" alt="Jennifer Lopez chante, cheveux au vent" loading="lazy"></div>
+  <section id="bye"><h2>Joyeux Noël</h2>
+    <a class="big lk" href="https://music.apple.com/fr/song/lets-get-loud/265144078" target="_blank" rel="noopener">Écouter « Let's Get Loud »</a>
+    <button id="again">Recommencer dans le noir</button></section>
+  <footer id="cred">
+    <p>Photos recadrées et étalonnées : <a href="https://commons.wikimedia.org/wiki/Category:Jennifer_Lopez" target="_blank" rel="noopener">Wikimedia Commons</a>. Concert de 2012, giorgioerriquez (<a href="https://creativecommons.org/licenses/by/2.0/deed.fr" target="_blank" rel="noopener">CC BY 2.0</a>). Portraits de 2025, Everwest (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>). Robe verte, Salvatore Delle Femmine (<a href="https://creativecommons.org/licenses/by/3.0/deed.fr" target="_blank" rel="noopener">CC BY 3.0</a>).</p>
+    <p>Extraits diffusés par Apple Music : <a href="https://music.apple.com/fr/song/waiting-for-tonight/265144699" target="_blank" rel="noopener">Waiting for Tonight</a>, <a href="https://music.apple.com/fr/song/if-you-had-my-love/265143175" target="_blank" rel="noopener">If You Had My Love</a>, <a href="https://music.apple.com/fr/song/190849540" target="_blank" rel="noopener">Jenny from the Block</a>, <a href="https://music.apple.com/fr/song/lets-get-loud/265144078" target="_blank" rel="noopener">Let's Get Loud</a>.</p>
+    <p>Un cadeau privé, sans lien avec l'artiste ni l'organisateur.</p>
+  </footer>
+</article>
+
+<script>
+{
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+
+/* ---------- Son : les extraits officiels, étouffés puis ouverts ---------- */
+const P='https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview';
+const SONG={
+  wait:P+'221/v4/73/f1/59/73f1599f-b20e-4bda-9d24-167a55edb9b1/mzaf_16279959302221601258.plus.aac.p.m4a',
+  love:P+'211/v4/cb/ee/5f/cbee5f4a-47aa-7dda-2e20-0e35df20f00b/mzaf_1678173053649909855.plus.aac.p.m4a',
+  jenny:P+'221/v4/d1/26/7f/d1267f37-ae4b-8176-7066-67787afd4195/mzaf_16242458862458331824.plus.aac.p.m4a',
+  loud:P+'211/v4/83/67/b6/8367b6c9-409f-5715-297a-8ae487eb810b/mzaf_490135022279424240.plus.aac.p.m4a'};
+const A={ctx:null,cur:null,want:'',on:true,buf:{},raw:{},bins:null};
+const fetchSong=k=>A.raw[k]??=fetch(SONG[k]).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(()=>{delete A.raw[k];return null});
+fetchSong('wait');
+const decode=k=>A.buf[k]??=fetchSong(k).then(b=>b&&new Promise(ok=>A.ctx.decodeAudioData(b,ok,()=>ok(null)))).then(b=>{if(!b)delete A.buf[k];return b});
+function unlock(){
+  if(A.ctx){A.ctx.resume();return}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  try{navigator.audioSession.type='playback'}catch{}
+  const c=A.ctx=new C();A.low=c.createBiquadFilter();A.low.type='lowpass';A.low.frequency.value=180;A.low.Q.value=.4;
+  A.out=c.createGain();A.an=c.createAnalyser();A.an.fftSize=512;A.an.smoothingTimeConstant=.5;A.an.minDecibels=-62;A.an.maxDecibels=-6;A.bins=new Uint8Array(256);
+  A.mix=c.createGain();A.mix.gain.value=.82;A.mix.connect(A.an);A.mix.connect(A.low);A.low.connect(A.out);A.out.connect(c.destination);c.resume();
+}
+async function song(k,hz,fade=1.4,at=0){
+  open(hz,fade);if(!A.ctx||A.want===k)return;A.want=k;
+  const b=await decode(k);if(A.want!==k)return;
+  const t=A.ctx.currentTime;hush(fade);if(!b)return;
+  const s=A.ctx.createBufferSource(),g=A.ctx.createGain();s.buffer=b;s.loop=true;s.loopStart=.05;s.loopEnd=b.duration-.05;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(1,t+Math.max(fade,.03));s.connect(g);g.connect(A.mix);s.start(t,at);A.cur={s,g};
+}
+function hush(d=1){const c=A.cur;if(!c)return;A.cur=null;const t=A.ctx.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(.0001,t+d);c.s.stop(t+d+.05)}
+function open(hz,d=1.4){if(!A.ctx)return;const f=A.low.frequency,t=A.ctx.currentTime;f.cancelScheduledValues(t);f.setValueAtTime(f.value,t);f.exponentialRampToValueAtTime(hz,t+d)}
+function thud(v=.7){if(!A.ctx)return;const c=A.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(74,t);o.frequency.exponentialRampToValueAtTime(38,t+.22);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(A.out);o.start(t);o.stop(t+.55)}
+$('#snd').onclick=()=>{A.on=!A.on;$('#snd').classList.toggle('off',!A.on);if(A.out)A.out.gain.setTargetAtTime(A.on?1:0,A.ctx.currentTime,.06)};
+document.addEventListener('visibilitychange',()=>{if(A.ctx)document.hidden?A.ctx.suspend():A.ctx.resume()});
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+
+/* ---------- Grain ---------- */
+{const g=$('#grain'),w=g.width=Math.min(innerWidth+160,760),h=g.height=Math.min(innerHeight+160,1100),x=g.getContext('2d'),d=x.createImageData(w,h);
+for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=Math.random()*120}x.putImageData(d,0,0);g.style.width='calc(100% + 160px)';g.style.height='calc(100% + 160px)'}
+
+/* ---------- Images et lampe ---------- */
+const view=$('#view'),lamp=$('#lamp'),IM={};
+for(const f of ['1.jpg','2.png','2b.png','3.jpg','4.jpg','5.jpg','6.jpg']){const i=new Image();i.src=f;i.alt='';if(f.startsWith('2'))i.className='px';if(f==='4.jpg')i.style.objectPosition='22% 20%';view.insertBefore(i,lamp);IM[f]=i}
+const pic=f=>{for(const k in IM)IM[k].classList.toggle('on',k===f)};
+let L={x:.5,y:.4},T={x:.5,y:.4},touched=0,lvl=0,avg=0,ending=false;
+const aim=e=>{const r=view.getBoundingClientRect();T={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};touched=performance.now()};
+view.addEventListener('pointerdown',aim);view.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.pressure>0||e.buttons)aim(e)});
+function tick(ms){
+  if(A.an){A.an.getByteFrequencyData(A.bins);let s=0;for(let i=0;i<3;i++)s+=A.bins[i];const v=A.on?s/765:0;avg+=(v-avg)*.03;const k=Math.min(1,Math.max(0,(v-avg)*5));lvl+=(k-lvl)*(k>lvl?.6:.12)}
+  if(!ending){
+    if(ms-touched>2600){T.x=.5+Math.sin(ms/2300)*.3;T.y=.4+Math.sin(ms/1700+1)*.24}
+    L.x+=(T.x-L.x)*.1;L.y+=(T.y-L.y)*.1;
+    lamp.style.transform=`translate3d(${L.x*view.clientWidth}px,${L.y*view.clientHeight}px,0) scale(${1+lvl*.32})`;
+  }else $('#hero').style.setProperty('--z',(1.02+lvl*.05).toFixed(4));
+  requestAnimationFrame(tick);
+}
+if(calm){lamp.style.transform='translate3d(50%,40%,0)'}
+requestAnimationFrame(tick);
+
+/* ---------- Le scénario ---------- */
+const M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const years=Array.from({length:14},(_,i)=>1994+i),days=Array.from({length:31},(_,i)=>i+1);
+const STEPS=[
+ {img:'1.jpg',song:'wait',hz:190,win:300,q:"On la connaît pour sa voix. Elle a pourtant commencé autrement. Comment ?",
+  ch:[['Mannequin',"Les couturiers l'habilleront, mais plus tard."],['Danseuse'],['Journaliste',"Les journalistes, c'est elle qui les fait courir."],['Avocate',"Sa mère en rêvait peut-être. Pas elle."]],
+  h:'Danseuse',p:"Au début des années 90, elle danse dans une émission de la télévision américaine. Le micro viendra après."},
+ {img:'2.png',after:'2b.png',song:'wait',hz:420,win:800,q:"Février 2000. Sa robe verte fait le tour du monde en une nuit. Qu'est-ce que Google en a tiré ?",
+  ch:[['Google Maps',"Personne ne cherchait son adresse. Enfin, presque."],['Gmail',"On ne voulait pas lui écrire. On voulait la voir."],['Google Images'],['Google Traduction',"Cette robe se passait de traduction."]],
+  h:'Google Images',p:"Tout le monde cherchait cette robe, et Google n'avait que du texte à montrer. L'image charge encore."},
+ {img:'3.jpg',song:'love',hz:16000,win:18000,q:"Écoute bien. C'est son tout premier single, et son premier numéro un. En quelle année ?",
+  wh:[years],start:[10],ok:v=>years[v[0]]===1999,no:v=>years[v[0]]<1999?"Plus tard. Elle n'avait encore rien chanté.":years[v[0]]===2000?"Tout près. Recule d'un cran.":"Plus tôt. Le siècle n'était pas fini.",
+  h:'1999',p:"Un premier single, une première place aux États-Unis. Peu de gens commencent comme ça."},
+ {img:'4.jpg',song:'wait',hz:700,win:18000,name:1,q:"Tu as vu sa silhouette, sa robe, entendu sa voix. Alors, qui est-ce ?",
+  h:'Jennifer Lopez',p:"Voilà pour le qui. Reste à comprendre ce qu'elle fait là, ce soir, sur ton téléphone.",next:'Chercher pourquoi'},
+ {img:'5.jpg',song:'jenny',hz:520,win:1200,q:"Elle est née un 24 juillet. Votre rendez-vous tombe un mois plus tôt, jour pour jour.",
+  wh:[days,M],start:[13,9],ok:v=>v[0]===23&&v[1]===5,no:v=>v[1]===6&&v[0]===23?"Ça, c'est son anniversaire. Recule d'un mois.":v[1]===5?"Le bon mois. Garde le même jour que son anniversaire.":v[0]===23?"Le bon jour. Un mois avant juillet, c'est…":"Le jour ne change pas : le 24. Seul le mois recule.",
+  h:'Le 24 juin',p:"Oui, votre rendez-vous. Elle ne le sait pas encore, mais elle t'attend."},
+ {img:'6.jpg',song:'jenny',hz:260,q:"Le 24 juin, elle sera à Paris, tout près de toi. Et toi, pourquoi seras-tu là ?",
+  ch:[['Pour un tournage',"Il y aura des projecteurs, mais aucun clap."],['Pour un défilé',"Elle ne marchera pas. Elle va courir, sauter, danser."],['Pour la voir chanter'],['Pour une dédicace',"Ni table ni stylo. Regarde ce qu'elle tient."]],
+  final:1}];
+
+let at=0;const box=$('#step');
+const okName=s=>{s=s.normalize('NFD').replace(/[^a-z]/gi,'').toLowerCase();return s==='jlo'||/lopez|jen+[iy]f+er|jeniffer|jenny/.test(s)};
+function wheel(list,start){
+  const w=el('div','wh');w.tabIndex=0;w.setAttribute('role','spinbutton');for(const x of list)w.append(el('div','',x));
+  w.val=()=>Math.max(0,Math.min(list.length-1,Math.round(w.scrollTop/62)));
+  const lab=()=>w.setAttribute('aria-valuetext',list[w.val()]);
+  let v=start;w.onscroll=()=>{const n=w.val();if(n!==v){v=n;lab();buzz(4)}};
+  w.onclick=e=>{const i=[...w.children].indexOf(e.target);if(i>=0)w.scrollTo({top:i*62,behavior:'smooth'})};
+  w.onkeydown=e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();w.scrollTo({top:(w.val()+d)*62})}};
+  requestAnimationFrame(()=>{w.scrollTop=start*62;lab()});return w;
+}
+function render(i){
+  at=i;const s=STEPS[i];$('#intro').hidden=true;$('#play').classList.remove('lit');view.style.height='';pic(s.img);
+  song(s.song,s.hz);if(STEPS[i+1])fetchSong(STEPS[i+1].song);if(i>2)fetchSong('loud');
+  const a=$('#q1'),b=$('#q2');a.hidden=b.hidden=false;a.textContent=i>3?'Jennifer Lopez':'Qui ?';a.classList.toggle('now',i<4);b.classList.toggle('now',i>3);
+  box.hidden=false;box.className='s';box.replaceChildren(el('h2','',s.q));void box.offsetWidth;box.style.animation='none';void box.offsetWidth;box.style.animation='in .9s both';
+  const hint=el('p','hint');const no=t=>{hint.textContent=t;thud(.5);buzz(50)};let miss=0;
+  if(s.ch)for(const [t,why] of s.ch){const b=el('button','ch',t);b.onclick=()=>{if(why){b.classList.add('no');no(why)}else win(s)};box.append(b)}
+  if(s.wh){const d=el('div','dial'),W=s.wh.map((l,k)=>wheel(l,s.start[k]));W.forEach((w,k)=>w.setAttribute('aria-label',s.wh.length>1?['Jour','Mois'][k]:'Année'));d.append(...W);
+    const b=el('button','big','Valider');b.onclick=()=>{const v=W.map(w=>w.val());s.ok(v)?win(s):no(s.no(v))};box.append(d,b)}
+  if(s.name){const f=el('form'),n=el('input'),b=el('button','','Valider');n.id='name';n.placeholder='Son nom';n.autocomplete='off';n.autocapitalize='words';n.spellcheck=false;n.enterKeyHint='go';n.setAttribute('aria-label','Son nom');f.append(n,b);
+    f.onsubmit=e=>{e.preventDefault();if(okName(n.value)){n.blur();win(s)}else{miss++;no(miss===1?"Pas elle. Retourne la regarder, promène la lampe.":miss===2?"Elle a grandi dans le Bronx. Ses initiales : J et L.":"Trois lettres suffisent à ses fans : J, L, O.")}};box.append(f)}
+  box.append(hint);
+}
+async function win(s){
+  if(box.dataset.busy)return;box.dataset.busy=1;thud(.9);buzz([20,60,40]);
+  if(s.final){await finale();delete box.dataset.busy;return}
+  $('#play').classList.add('lit');view.style.height='82%';if(s.after)pic(s.after);if(s.name){A.want='';song('jenny',18000,.4);$('#q1').textContent='Jennifer Lopez'}else open(s.win,.8);
+  box.className='s won';box.style.animation='';const b=el('button','big',s.next||'Continuer');b.onclick=()=>render(at+1);
+  box.replaceChildren(el('h2','',s.h),el('p','',s.p),b);delete box.dataset.busy;
+}
+async function finale(){
+  const cut=el('div');cut.id='cut';document.body.append(cut);A.want='';hush(.25);decodeSoon();
+  for(const t of ['Tu voulais savoir qui','Tu voulais savoir pourquoi']){cut.replaceChildren(el('p','',t));thud(.8);buzz([30,140,30]);await wait(calm?1200:2200)}
+  cut.replaceChildren();if(A.ctx)await Promise.race([decode('loud'),wait(4000)]);await wait(350);
+  ending=true;$('#play').hidden=true;$('#end').hidden=false;scrollTo(0,0);left();await $('#hero img').decode().catch(()=>{});
+  song('loud',20000,.03);cut.remove();buzz([200,70,200]);
+}
+const decodeSoon=()=>{if(A.ctx)decode('loud')};
+function left(){const d=new Date(),n=Math.round((Date.UTC(2027,5,24)-Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);$('#left').textContent=n>1?`Plus que ${n} jours.`:n===1?"C'est demain.":n===0?"C'est ce soir.":'Quel souvenir.'}
+$('#go').onclick=()=>{unlock();thud(.9);render(0)};
+$('#again').onclick=()=>{ending=false;$('#end').hidden=true;$('#play').hidden=false;scrollTo(0,0);render(0)};
+pic('1.jpg');
+}
+</script>
+</body>
+</html>
