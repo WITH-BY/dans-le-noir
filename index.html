@@ -34,6 +34,25 @@ button{cursor:pointer;touch-action:manipulation;text-align:left}
 #snd{margin-left:auto;margin-right:-10px;width:44px;height:44px;display:grid;place-items:center;pointer-events:auto}
 #snd svg{width:22px;height:22px}#snd .x{display:none}#snd.off .x{display:block}#snd.off .w{display:none}
 
+/* le cadeau */
+#gift{position:absolute;inset:0;z-index:3;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;transition:opacity .9s 1.5s}
+#gift svg{width:min(74vw,300px);overflow:visible;animation:nudge 4.2s 1.6s ease-in-out infinite;transform-origin:50% 90%}
+#gift span{font-size:24px;letter-spacing:-.01em;transition:opacity .3s}
+#gift .seam{animation:seam 2.1s ease-in-out infinite alternate}
+#gift .lid,#gift .bow,#gift .beam,#gift .in{transform-box:view-box}
+#gift .beam,#gift .in{opacity:0}
+#gift .bow path{transform-box:view-box;transform-origin:131px 88px}
+#gift.open{opacity:0;pointer-events:none}
+#gift.open svg{animation:none}
+#gift.open span{opacity:0}
+#gift.open .l{animation:untie .5s ease-in both}
+#gift.open .r{animation:untie .5s .08s ease-in both}
+#gift.open .k{animation:untie .4s .2s ease-in both}
+#gift.open .lid{animation:lift 1.5s .5s cubic-bezier(.3,.05,.3,1) both;transform-origin:235px 100px}
+#gift.open .in,#gift.open .beam{opacity:1;transition:opacity .7s .6s}
+#gift.open .seam{animation:none}
+#intro.late{animation:in 1.4s 1.9s both}
+
 /* le texte */
 .s{position:absolute;inset:auto 0 0;z-index:2;padding:0 var(--g) calc(var(--b) + 26px);display:flex;flex-direction:column}
 h1,h2{font-weight:400;margin:0;letter-spacing:-.018em;text-wrap:balance}
@@ -60,6 +79,8 @@ p{margin:0;text-wrap:pretty}
 .tr.on .b rect{transform-box:fill-box;transform-origin:50% 100%;animation:eq .7s ease-in-out infinite alternate}
 .tr.on .b rect:nth-child(2){animation-delay:-.4s}.tr.on .b rect:nth-child(3){animation-delay:-.2s}
 .big:disabled{background:#2b2a29;color:#8f8c87}
+.songs{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.tr.heard{color:var(--ink)}
 .pick{margin-top:12px}
 
 /* dix noms, un seul essai */
@@ -98,6 +119,10 @@ p{margin:0;text-wrap:pretty}
 #cred p{margin-bottom:12px}#cred a{color:inherit}
 
 @keyframes in{from{opacity:0}}
+@keyframes nudge{0%,84%,100%{transform:rotate(0)}87%{transform:rotate(-2.4deg)}90%{transform:rotate(2.2deg)}93%{transform:rotate(-1.6deg)}96%{transform:rotate(1deg)}}
+@keyframes seam{from{opacity:.25}to{opacity:1}}
+@keyframes untie{to{transform:scale(.1) translateY(60px);opacity:0}}
+@keyframes lift{25%{transform:translate(4px,-26px) rotate(5deg);opacity:1}100%{transform:translate(120px,-250px) rotate(58deg);opacity:0}}
 @keyframes eq{from{transform:scaleY(.3)}}
 @keyframes grain{0%{transform:translate(0)}14%{transform:translate(-40px,22px)}28%{transform:translate(31px,-46px)}42%{transform:translate(-22px,-30px)}57%{transform:translate(48px,38px)}71%{transform:translate(-51px,9px)}85%{transform:translate(17px,52px)}}
 @media(max-height:620px){h2{font-size:24px;margin-bottom:10px}.names button{font-size:23px;min-height:44px}.ch{min-height:44px;font-size:20px}}
@@ -111,7 +136,34 @@ p{margin:0;text-wrap:pretty}
   <div id="view"><canvas id="sky" aria-hidden="true"></canvas></div>
   <div id="top"><span id="q" class="now" hidden></span>
     <button id="snd" aria-label="Couper ou remettre le son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="m17 9 5 6m0-6-5 6"/></svg></button></div>
-  <section class="s" id="intro">
+  <button id="gift" aria-label="Ouvrir ton cadeau">
+    <svg viewBox="0 0 265 270" aria-hidden="true">
+      <defs>
+        <linearGradient id="gb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffb868" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f0ea"/><stop offset="1" stop-color="#bdb6ab"/></linearGradient>
+        <linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f887e"/><stop offset="1" stop-color="#575149"/></linearGradient>
+        <filter id="bl" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+      </defs>
+      <path class="in" d="M30 110 165 125 235 105 102 90Z" fill="#ffe2b0"/>
+      <path class="beam" d="M30 110 165 125 235 105 330-190-60-190Z" fill="url(#gb)"/>
+      <path d="M30 110 165 125V262L30 240Z" fill="url(#gf)"/><path d="M165 125 235 105V232L165 262Z" fill="url(#gs)"/>
+      <path d="M86 116 110 119V253L86 249Z" fill="#d0142b"/><path d="M192 117 208 113V243.6L192 250Z" fill="#8c0c1c"/>
+      <path class="seam" d="M22 121 165 139 243 115" fill="none" stroke="#ffc67d" stroke-width="7" filter="url(#bl)"/>
+      <g class="lid">
+        <path d="M22 92 165 108 243 86 104 72Z" fill="#fbf9f5"/>
+        <path d="M84 99 110 101.8 189.5 80.6 164 78Z" fill="#e02a40"/><path d="M190 101 208 96 67 81 48 85.6Z" fill="#d0142b"/>
+        <path d="M22 92 165 108V136L22 118Z" fill="#e4dfd6"/><path d="M165 108 243 86V112L165 136Z" fill="#7a736a"/>
+        <path d="M84 99 110 101.8V129L84 126Z" fill="#c01228"/><path d="M190 101 208 96V122.7L190 128.3Z" fill="#7e0a19"/>
+        <g class="bow">
+          <path class="l" d="M131 88C124 58 92 34 70 42 48 50 60 84 92 90 108 93 122 92 131 88Z" fill="#d0142b"/><path class="l" d="M131 88C120 70 98 56 82 60 72 64 82 80 100 84 112 87 122 88 131 88Z" fill="#8c0c1c"/>
+          <path class="r" d="M131 88C134 56 160 26 186 32 210 38 202 74 170 85 154 90 140 91 131 88Z" fill="#e02a40"/><path class="r" d="M131 88C140 68 158 50 174 52 186 55 178 72 160 80 148 85 138 88 131 88Z" fill="#980e20"/>
+          <path class="k" d="M119 82C122 74 140 73 144 81 147 91 142 97 132 97 122 97 117 91 119 82Z" fill="#f04058"/>
+        </g>
+      </g>
+    </svg>
+    <span>Touche ton cadeau</span>
+  </button>
+  <section class="s" id="intro" hidden>
     <h1>Une surprise t'attend</h1>
     <p style="margin:16px 0 10px">Pour Noël, nous avons décidé de t'offrir bien plus qu'un simple cadeau. Mais avant de le découvrir, tu vas devoir résoudre quelques petites énigmes.</p>
     <p style="color:var(--ink);margin-bottom:20px">Cinq indices, et une seule réponse à la fin. Monte le son. Prête à jouer ?</p>
@@ -131,7 +183,7 @@ p{margin:0;text-wrap:pretty}
     <button id="again">Rejouer depuis le début</button></section>
   <footer id="cred">
     <p>Photos recadrées et étalonnées : <a href="https://commons.wikimedia.org/wiki/Category:Jennifer_Lopez" target="_blank" rel="noopener">Wikimedia Commons</a>, concert de 2012, giorgioerriquez (<a href="https://creativecommons.org/licenses/by/2.0/deed.fr" target="_blank" rel="noopener">CC BY 2.0</a>).</p>
-    <p>Extraits diffusés par Apple Music. Vidéo : <a href="https://music.apple.com/us/music-video/if-you-had-my-love-live-from-lets-get-loud/1286572850" target="_blank" rel="noopener">If You Had My Love, en concert à Porto Rico</a>. Chansons : <a href="https://music.apple.com/fr/song/lets-get-loud/265144078" target="_blank" rel="noopener">Let's Get Loud</a>, <a href="https://music.apple.com/fr/album/on-the-floor-radio-edit-no-rap/1443217226?i=1443217413" target="_blank" rel="noopener">On the Floor</a>, <a href="https://music.apple.com/fr/album/hung-up/91992239?i=91989806" target="_blank" rel="noopener">Hung Up</a> de Madonna, <a href="https://music.apple.com/fr/album/dont-stop-the-music/1442489541?i=1442489547" target="_blank" rel="noopener">Don't Stop the Music</a> de Rihanna. Noël : <a href="https://music.apple.com/fr/album/casse-noisette-op-71-acte-ii-danse-de-la-f%C3%A9e-drag%C3%A9e/269167974?i=269168499" target="_blank" rel="noopener">Casse-Noisette</a> par le Bolchoï, <a href="https://music.apple.com/fr/album/carol-of-the-bells/1049526462?i=1049529730" target="_blank" rel="noopener">Carol of the Bells</a> par John Williams, <a href="https://music.apple.com/fr/album/let-it-snow-let-it-snow-let-it-snow/708952528?i=708952533" target="_blank" rel="noopener">Let It Snow!</a> par Dean Martin.</p>
+    <p>Extraits diffusés par Apple Music. Vidéo : <a href="https://music.apple.com/us/music-video/if-you-had-my-love-live-from-lets-get-loud/1286572850" target="_blank" rel="noopener">If You Had My Love, en concert à Porto Rico</a>. Chansons : <a href="https://music.apple.com/fr/song/lets-get-loud/265144078" target="_blank" rel="noopener">Let's Get Loud</a>, <a href="https://music.apple.com/fr/album/on-the-floor-radio-edit-no-rap/1443217226?i=1443217413" target="_blank" rel="noopener">On the Floor</a>, <a href="https://music.apple.com/fr/album/my-heart-will-go-on-love-theme-from-titanic/1481507885?i=1481507900" target="_blank" rel="noopener">My Heart Will Go On</a> de Céline Dion, <a href="https://music.apple.com/fr/album/whenever-wherever/188260845?i=188261029" target="_blank" rel="noopener">Whenever, Wherever</a> de Shakira, <a href="https://music.apple.com/fr/album/someone-like-you/403037872?i=403037927" target="_blank" rel="noopener">Someone Like You</a> d'Adele, <a href="https://music.apple.com/fr/album/flowers/1674691585?i=1674691586" target="_blank" rel="noopener">Flowers</a> de Miley Cyrus, <a href="https://music.apple.com/fr/album/halo/295783816?i=295784003" target="_blank" rel="noopener">Halo</a> de Beyoncé, <a href="https://music.apple.com/fr/album/hung-up/91992239?i=91989806" target="_blank" rel="noopener">Hung Up</a> de Madonna, <a href="https://music.apple.com/fr/album/dont-stop-the-music/1442489541?i=1442489547" target="_blank" rel="noopener">Don't Stop the Music</a> de Rihanna. Noël : <a href="https://music.apple.com/fr/album/casse-noisette-op-71-acte-ii-danse-de-la-f%C3%A9e-drag%C3%A9e/269167974?i=269168499" target="_blank" rel="noopener">Casse-Noisette</a> par le Bolchoï, <a href="https://music.apple.com/fr/album/carol-of-the-bells/1049526462?i=1049529730" target="_blank" rel="noopener">Carol of the Bells</a> par John Williams, <a href="https://music.apple.com/fr/album/let-it-snow-let-it-snow-let-it-snow/708952528?i=708952533" target="_blank" rel="noopener">Let It Snow!</a> par Dean Martin.</p>
     <p>Un cadeau privé, sans lien avec l'artiste ni l'organisateur.</p>
   </footer>
 </article>
@@ -149,6 +201,11 @@ const SONG={
   dean:P+'221/v4/e7/b6/65/e7b66514-183b-0b76-f442-db8cbbf59ad9/mzaf_9910967162593985973.plus.aac.p.m4a',
   mado:P+'221/v4/65/45/c3/6545c319-f578-6e0a-ab1d-f7ea3089f297/mzaf_15842461037347473100.plus.aac.p.m4a',
   riri:P+'211/v4/f2/49/74/f2497442-3d64-537a-f924-74dd41812e07/mzaf_15932772982069087817.plus.aac.p.m4a',
+  celine:P+'211/v4/f4/e9/69/f4e9695a-ab90-1946-abe0-77e8fa96ccfc/mzaf_10170763914731960323.plus.aac.p.m4a',
+  shakira:P+'211/v4/03/db/c9/03dbc935-12c2-4922-51ff-76170883753a/mzaf_13989672290091509449.plus.aac.p.m4a',
+  adele:P+'211/v4/cc/7c/82/cc7c82b6-0f0c-a362-952f-6389dbc603ba/mzaf_15156534524546439842.plus.aac.p.m4a',
+  miley:P+'221/v4/68/9e/f7/689ef7fe-14fe-a846-c87f-7d3b2d6344b1/mzaf_4167137058064023087.plus.aac.p.m4a',
+  bey:P+'211/v4/fb/4a/62/fb4a622f-727e-21f2-5d0b-078205d3b16a/mzaf_13032644911525500388.plus.aac.p.m4a',
   floor:P+'211/v4/43/65/8e/43658e31-835c-67e8-0e58-77ac31f140fd/mzaf_13253832170306451856.plus.aac.p.m4a',
   loud:P+'211/v4/83/67/b6/8367b6c9-409f-5715-297a-8ae487eb810b/mzaf_490135022279424240.plus.aac.p.m4a'};
 const GAIN={fee:2,carol:1.8,dean:.6};
@@ -156,7 +213,7 @@ const LIVE='https://video-ssl.itunes.apple.com/itunes-assets/Video115/v4/5a/2e/4
 const A={ctx:null,cur:null,want:'',on:true,buf:{},raw:{},bins:null};
 const fetchSong=k=>A.raw[k]??=fetch(SONG[k]).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(()=>{delete A.raw[k];return null});
 fetchSong('fee');
-const decode=k=>A.buf[k]??=fetchSong(k).then(b=>b&&new Promise(ok=>A.ctx.decodeAudioData(b,ok,()=>ok(null)))).then(b=>{if(!b)delete A.buf[k];return b});
+const decode=k=>A.buf[k]??=fetchSong(k).then(b=>b&&new Promise(ok=>A.ctx.decodeAudioData(b.slice(0),ok,()=>ok(null)))).then(b=>{if(!b)delete A.buf[k];return b});
 function unlock(){
   if(A.ctx){A.ctx.resume();return}
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
@@ -170,7 +227,7 @@ async function song(k,hz,fade=1.4,at=0){
   const b=await decode(k);if(A.want!==k)return;
   const t=A.ctx.currentTime;hush(fade);if(!b)return;
   const s=A.ctx.createBufferSource(),g=A.ctx.createGain();s.buffer=b;s.loop=true;s.loopStart=.05;s.loopEnd=b.duration-.05;
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(GAIN[k]||1,t+Math.max(fade,.03));s.connect(g);g.connect(A.mix);s.start(t,at);A.cur={s,g};
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(GAIN[k]||1,t+Math.max(fade,.03));s.connect(g);g.connect(A.mix);s.start(t,at);A.cur={s,g};for(const o in A.buf)if(o!==k&&o!=='loud')delete A.buf[o];
 }
 function hush(d=1){const c=A.cur;if(!c)return;A.cur=null;const t=A.ctx.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(.0001,t+d);c.s.stop(t+d+.05)}
 function open(hz,d=1.4){if(!A.ctx)return;const f=A.low.frequency,t=A.ctx.currentTime;f.cancelScheduledValues(t);f.setValueAtTime(f.value,t);f.exponentialRampToValueAtTime(hz,t+d)}
@@ -184,7 +241,7 @@ const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=Math.random()*120}x.putImageData(d,0,0);g.style.width='calc(100% + 160px)';g.style.height='calc(100% + 160px)'}
 
 /* ---------- Les lumières : quelques-unes au départ, davantage à chaque indice ---------- */
-const view=$('#view'),sky=$('#sky'),X=sky.getContext('2d');let lvl=0,avg=0,ending=false,many=5,flash=0,W=0,H=0,K=1,F={x:-999,y:-999,on:0};
+const view=$('#view'),sky=$('#sky'),X=sky.getContext('2d');let lvl=0,avg=0,ending=false,many=0,flash=0,soft=.08,W=0,H=0,K=1,F={x:-999,y:-999,on:0};
 const LIGHT=['255,186,104','255,232,205','222,30,52'].map(c=>{const o=el('canvas');o.width=o.height=160;const x=o.getContext('2d'),g=x.createRadialGradient(80,80,0,80,80,78);g.addColorStop(0,`rgba(${c},.34)`);g.addColorStop(.78,`rgba(${c},.42)`);g.addColorStop(.9,`rgba(${c},.6)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,160,160);return o});
 const rnd=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
 const DOTS=Array.from({length:30},(_,i)=>({x:rnd(i,1),y:Math.pow(rnd(i,2),1.25)*.72+.03,r:14+Math.pow(rnd(i,3),2)*50,c:rnd(i,4)<.55?0:rnd(i,4)<.82?1:2,s:.5+rnd(i,5),p:rnd(i,6)*6.3,a:0,dx:0,dy:0}));
@@ -198,7 +255,7 @@ function tick(ms){
     flash*=.965;X.setTransform(K,0,0,K,0,0);X.clearRect(0,0,W,H);X.globalCompositeOperation='lighter';
     DOTS.forEach((d,i)=>{d.a+=((i<many?1:0)-d.a)*.03;if(d.a<.01)return;
       let x=d.x*W+Math.sin(ms/5200*d.s+d.p)*16,y=d.y*H+Math.cos(ms/6400*d.s+d.p)*13;const ex=x-F.x,ey=y-F.y,q=Math.hypot(ex,ey)||1,f=F.on&&q<130?(130-q)*.55:0;
-      d.dx+=(ex/q*f-d.dx)*.08;d.dy+=(ey/q*f-d.dy)*.08;x+=d.dx;y+=d.dy;const z=d.r*(1+lvl*.16+flash*.25);
+      d.dx+=(ex/q*f-d.dx)*soft;d.dy+=(ey/q*f-d.dy)*soft;x+=d.dx;y+=d.dy;const z=d.r*(1+lvl*.16+flash*.25);
       X.globalAlpha=Math.min(1,d.a*(.3+.22*Math.sin(ms/1900*d.s+d.p*2)+lvl*.35+flash*.6));X.drawImage(LIGHT[d.c],x-z,y-z,z*2,z*2)});
   }
   if(!calm||ending)requestAnimationFrame(tick);else setTimeout(()=>tick(0),400);
@@ -215,11 +272,9 @@ const STEPS=[
  {song:'dean',q:"On m'admire pour mon énergie autant que pour mon talent. Le meilleur endroit pour me voir, c'est où ?",
   ch:[['Dans un film',"C'est bien aussi. Mais il y a mieux qu'un écran."],['Dans un magazine',"Merci. Mais là, je ne bouge pas assez."],['Sur scène']],
   h:'Sur scène',p:"En vrai, avec la foule et les lumières. Garde ça en tête."},
- {q:"Une de ces trois chansons est la mienne. Laquelle ?",
-  tr:[['mado',"Celle-là fait danser aussi, mais ce n'est pas ma voix."],['floor'],['riri',"Raté. Écoute la voix plutôt que le rythme."]],
-  h:"C'est bien ma voix",p:"Reste à mettre un nom dessus. Et là, tu n'auras qu'un seul essai."},
+ {song:'dean',q:"Ma voix se cache dans une de ces huit chansons. Tu me reconnais ?",tr:['celine','shakira','riri','adele','miley','floor','bey','mado']},
  {song:'carol',q:"Je suis née à New York, dans une famille portoricaine. Je chante, je danse, je joue, et tu me trouves magnifique. Qui suis-je ?",
-  names:['Shakira','Alicia Keys','Beyoncé','Mariah Carey','Adele','Jennifer Lopez','Lady Gaga','Rihanna','Christina Aguilera','Madonna']}];
+  names:['Shakira','Céline Dion','Alicia Keys','Adele','Jennifer Lopez','Madonna','Miley Cyrus','Rihanna','Mariah Carey','Beyoncé']}];
 const HER='Jennifer Lopez';
 
 let at=0;const box=$('#step'),play=play0,live=$('#live');
@@ -231,17 +286,19 @@ function fresh(cls,...kids){box.className=cls;box.replaceChildren(...kids);box.s
 function quiet(d=.8){A.want='';if(A.ctx)hush(d)}
 function render(i){
   at=i;const s=STEPS[i];$('#intro').hidden=true;many=6+i*5;
-  s.song?song(s.song,18000):quiet();for(const k of STEPS[i+1]?.tr?.map(t=>t[0])||[STEPS[i+1]?.song])if(k)fetchSong(k);
-  if(i>1)loadClip();if(i>2){fetchSong('loud');new Image().src='7.jpg'}
+  s.song?song(s.song,18000):quiet();for(const k of STEPS[i+1]?.tr||[STEPS[i+1]?.song])if(k)fetchSong(k);
+  if(i>0)loadClip();if(i>2){fetchSong('loud');new Image().src='7.jpg'}
   $('#q').hidden=false;$('#q').textContent=`Indice ${i+1} sur ${STEPS.length}`;
   box.hidden=false;const hint=el('p','hint'),no=t=>{hint.textContent=t;thud(.5);buzz(50)};
   fresh('s',el('h2','',s.q));
   if(s.ch)for(const [t,why] of s.ch){const b=el('button','ch',t);b.onclick=()=>{if(why){b.classList.add('no');no(why)}else win(s)};box.append(b)}
-  if(s.tr){let cur=null;const go=el('button','big pick','Choisir cette chanson'),rows=s.tr.map(([k,why],n)=>{const b=el('button','ch tr');b.innerHTML=ICON;b.append(el('span','','Chanson '+(n+1)));
-      b.onclick=()=>{cur={k,why,b};for(const x of rows)x.classList.toggle('on',x===b);go.disabled=false;hint.textContent='';song(k,18000,.25)};return b});
-    go.disabled=true;go.onclick=()=>{if(cur.why){cur.b.classList.add('no');no(cur.why)}else win(s)};box.append(...rows,go)}
+  /* on écoute ce qu'on veut, sans rien choisir, et on continue quand on veut */
+  if(s.tr){let cur=null;const g=el('div','songs'),go=el('button','big pick','Dernier indice');hint.textContent='Touche une chanson pour l\'écouter.';hint.style.margin='4px 0 0';
+    s.tr.forEach((k,n)=>{const b=el('button','ch tr');b.innerHTML=ICON;b.append(el('span','','Chanson '+(n+1)));
+      b.onclick=()=>{const stop=cur===b;cur?.classList.remove('on');cur=stop?null:b;hint.textContent='Garde ton idée pour toi, tu en auras besoin.';if(stop){quiet(.3);return}b.classList.add('on','heard');song(k,18000,.25)};g.append(b)});
+    go.onclick=()=>render(at+1);box.append(g,hint,go);return}
   /* n'importe quel nom lance la vidéo : c'est elle qui donne la réponse */
-  if(s.names){let pick='';const w=el('div','names'),go=el('button','big pick',"Oui, j'en suis sûre");go.disabled=true;hint.textContent='Touche un nom.';
+  if(s.names){let pick='';const w=el('div','names'),go=el('button','big pick',"Oui, j'en suis sûre");go.disabled=true;hint.textContent="Touche un nom. Tu n'as droit qu'à un essai.";
     for(const n of s.names){const b=el('button','',n);b.setAttribute('aria-pressed','false');b.onclick=()=>{pick=n;w.className='names some';for(const x of w.children){x.className=x===b?'on':'';x.setAttribute('aria-pressed',x===b)}go.disabled=false;hint.textContent='Tu es sûre de toi ?';thud(.6);buzz(15)};w.append(b)}
     go.onclick=()=>finale(pick);hint.style.margin='0';box.append(w,hint,go);return}
   box.append(hint);
@@ -280,8 +337,18 @@ async function tour(){
   await wait(4200);if(trip!==me)return;await glide(low($('#info')),2600);await wait(7000);if(trip!==me)return;await glide(low($('#bye')),4200);
 }
 function left(){const d=new Date(),n=Math.round((Date.UTC(2027,5,24)-Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);$('#left').textContent=n>1?`Plus que ${n} jours.`:n===1?"C'est demain.":n===0?"C'est ce soir.":'Quel souvenir.'}
+/* le cadeau s'ouvre : le ruban, le couvercle, puis la lumière et la musique */
+const gift=$('#gift');let opened=0;
+gift.onclick=async()=>{
+  if(gift.classList.contains('open'))return;const me=++opened;unlock();thud(.6);buzz(20);gift.classList.add('open');song('fee',18000,2.4);
+  await wait(calm?0:620);if(me!==opened)return;thud(1);buzz([20,50,60]);
+  const b=gift.querySelector('svg').getBoundingClientRect(),v=view.getBoundingClientRect(),x=b.left-v.left+b.width*.5,y=b.top-v.top+b.height*.4;
+  F.on=0;for(const d of DOTS){d.dx=x-d.x*W;d.dy=y-d.y*H;d.a=0}soft=.028;many=DOTS.length;flash=1.3;
+  const i=$('#intro');i.classList.add('late');i.hidden=false;
+  await wait(2600);if(me!==opened)return;gift.hidden=true;soft=.08;if($('#step').hidden)many=9;
+};
 $('#go').onclick=()=>{unlock();thud(.9);render(0)};
-$('#again').onclick=()=>{trip++;ending=false;$('#end').hidden=true;play.hidden=false;scrollTo(0,0);quiet(.2);render(0)};
+$('#again').onclick=()=>{trip++;ending=false;$('#end').hidden=true;play.hidden=false;scrollTo(0,0);quiet(.2);box.hidden=true;$('#q').hidden=true;$('#intro').hidden=true;many=0;for(const d of DOTS)d.a=0;gift.classList.remove('open');gift.hidden=false};
 }
 </script>
 </body>
